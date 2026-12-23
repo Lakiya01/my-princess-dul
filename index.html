@@ -1,0 +1,2096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>For My Beautiful Princess 💜</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       RESET & THEME TOKENS (PIXEL ART PURPLE STARLIGHT PALETTE)
+    ========================================================================= */
+    :root {
+      --bg-deep: #140624;
+      --bg-mid: #230B3E;
+      --card-bg: #FAF5FF;
+      --card-dots: #E9D5FF;
+      --border-dark: #2E054E;
+      --purple-main: #8B5CF6;
+      --purple-deep: #6D28D9;
+      --purple-light: #DDD6FE;
+      --pink-accent: #EC4899;
+      --gold-accent: #FDE047;
+      --text-dark: #2E054E;
+      --shadow-pixel: 6px 6px 0px #2E054E;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 20%, #2D0F52 0%, #140624 70%, #0C0318 100%);
+      color: var(--text-dark);
+      font-family: 'Silkscreen', 'Press Start 2P', monospace;
+      overflow-x: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Background & Particle Overlay Canvases */
+    #bgCanvas,
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #bgCanvas { z-index: 0; }
+    #fxCanvas { z-index: 50; }
+
+    /* Audio Controls (Background Music & Sound Effects) */
+    .audio-controls {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sound-btn {
+      width: 44px;
+      height: 44px;
+      background: var(--card-bg);
+      border: 3px solid var(--border-dark);
+      box-shadow: 4px 4px 0 var(--border-dark);
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.2s ease;
+    }
+    .sound-btn.music-on {
+      background: #EDE9FE;
+    }
+    .sound-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--border-dark);
+    }
+
+    /* Main Centered Stage */
+    .app-stage {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 460px;
+      padding: 18px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Strict Single-Screen Visibility */
+    .screen {
+      display: none;
+      width: 100%;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      animation: screenPop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes screenPop {
+      0% { opacity: 0; transform: translateY(14px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Opening Princess Banner */
+    .princess-banner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+      padding: 4px 8px;
+    }
+    .crown-svg {
+      width: 44px;
+      height: 30px;
+      image-rendering: pixelated;
+      animation: floatGentle 2.4s ease-in-out infinite;
+    }
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .princess-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(13px, 3.8vw, 17px);
+      line-height: 1.5;
+      color: #F5F3FF;
+      text-shadow: 3px 3px 0 #4C1D95, 0 0 14px rgba(192, 132, 252, 0.85);
+      letter-spacing: 0.5px;
+    }
+
+    /* Retro Pixel OS Window Card */
+    .pixel-card {
+      width: 100%;
+      background: var(--card-bg);
+      background-image: radial-gradient(var(--card-dots) 1.5px, transparent 1.5px);
+      background-size: 16px 16px;
+      border: 4px solid var(--border-dark);
+      box-shadow: var(--shadow-pixel), 0 0 0 3px var(--purple-main);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    /* Window Titlebar */
+    .os-titlebar {
+      background: linear-gradient(90deg, #7C3AED 0%, #A855F7 100%);
+      border-bottom: 4px solid var(--border-dark);
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #FFFFFF;
+    }
+    .os-title-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+    }
+    .os-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .os-ctrl-btn {
+      width: 20px;
+      height: 20px;
+      background: #F5F3FF;
+      color: var(--border-dark);
+      border: 2px solid var(--border-dark);
+      border-radius: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    /* ==================== SCREEN 0: INTRO ("Do you love me?") ==================== */
+    .intro-card-inner {
+      padding: 20px 16px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+    }
+    .portrait-frame {
+      width: 128px;
+      height: 128px;
+      margin: 2px auto 4px;
+      background: linear-gradient(180deg, #EDE9FE 0%, #FBCFE8 100%);
+      border: 4px solid var(--border-dark);
+      border-radius: 10px;
+      box-shadow: 4px 4px 0 #DDD6FE;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+    }
+    #portraitCanvas {
+      width: 120px;
+      height: 120px;
+      display: block;
+      image-rendering: pixelated;
+    }
+    .intro-question {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(14px, 4vw, 17px);
+      line-height: 1.5;
+      color: var(--purple-deep);
+      text-shadow: 2px 2px 0 #DDD6FE;
+    }
+    .intro-sub {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-dark);
+    }
+
+    /* ==================== SCREEN 1: BOW GAME ==================== */
+    .bow-card-inner {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .bow-stage-wrap {
+      position: relative;
+      width: 100%;
+      height: 370px;
+      background: #FFFFFF;
+      border: 3px solid var(--border-dark);
+      border-radius: 6px;
+      overflow: hidden;
+      touch-action: none;
+      cursor: crosshair;
+      box-shadow: inset 0 0 18px rgba(168, 85, 247, 0.12);
+    }
+    #bowCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      touch-action: none;
+    }
+    .miss-toast {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(0.85);
+      background: var(--border-dark);
+      color: #FDE047;
+      border: 3px solid #A855F7;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 11px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 5;
+    }
+    .miss-toast.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .bow-hint {
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--purple-deep);
+      text-align: center;
+      font-weight: 700;
+      padding: 2px 6px;
+    }
+
+    /* ==================== SCREEN 2: LOVE LETTER ==================== */
+    .letter-card-inner {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Horizontal Row of 7 Purple Pixel Hearts */
+    .hearts-bar {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 6px 10px;
+      background: #F3E8FF;
+      border: 2px solid var(--border-dark);
+      border-radius: 6px;
+    }
+    .heart-slot {
+      width: 24px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .heart-slot.filled {
+      transform: scale(1.15);
+    }
+
+    /* Chibi Mascot + Speech Bubble */
+    .mascot-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+    .speech-bubble {
+      position: relative;
+      background: #FFFFFF;
+      border: 3px solid var(--border-dark);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
+      color: var(--border-dark);
+      text-align: center;
+      max-width: 92%;
+      box-shadow: 3px 3px 0 rgba(46, 5, 78, 0.18);
+    }
+    .mascot-canvas {
+      width: 132px;
+      height: 132px;
+      image-rendering: pixelated;
+    }
+
+    /* Crisp Pixel Love Letter Box */
+    .letter-panel {
+      width: 100%;
+      background: #FFFFFF;
+      border: 3px solid var(--border-dark);
+      border-radius: 6px;
+      padding: 14px 14px 16px;
+      text-align: center;
+      box-shadow: 4px 4px 0 #DDD6FE;
+    }
+    .letter-heading {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 12px;
+      color: var(--purple-deep);
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+    .letter-body {
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--text-dark);
+    }
+
+    /* Interactive YES / NO Buttons */
+    .choices-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 76px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 6px 0 4px;
+    }
+
+    .pixel-btn {
+      position: relative;
+      font-family: 'Silkscreen', 'Press Start 2P', monospace;
+      font-weight: 700;
+      border: 3px solid var(--border-dark);
+      border-radius: 6px;
+      cursor: pointer;
+      padding: 12px 22px;
+      font-size: 14px;
+      box-shadow: 4px 4px 0 var(--border-dark);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.2s ease;
+      overflow: hidden;
+    }
+    .pixel-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--border-dark);
+    }
+
+    .btn-yes {
+      background: linear-gradient(180deg, #A855F7 0%, #7C3AED 100%);
+      color: #FFFFFF;
+      text-shadow: 2px 2px 0 #3B0764;
+      z-index: 2;
+    }
+    .btn-yes.glow-only {
+      padding: 15px 34px;
+      font-size: 17px;
+      animation: yesPulse 1.3s ease-in-out infinite;
+    }
+    @keyframes yesPulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 4px 4px 0 var(--border-dark), 0 0 14px rgba(168, 85, 247, 0.7);
+      }
+      50% {
+        transform: scale(1.07);
+        box-shadow: 5px 5px 0 var(--border-dark), 0 0 26px rgba(236, 72, 153, 0.9);
+      }
+    }
+
+    .btn-no {
+      background: #F3E8FF;
+      color: var(--border-dark);
+      min-width: 108px;
+      max-width: 100%;
+    }
+    .btn-no.shake {
+      animation: btnShake 0.3s ease;
+    }
+    @keyframes btnShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px) rotate(-2deg); }
+      40% { transform: translateX(6px) rotate(2deg); }
+      60% { transform: translateX(-4px) rotate(-1deg); }
+      80% { transform: translateX(4px) rotate(1deg); }
+    }
+    .btn-no.gone {
+      display: none;
+    }
+
+    /* Crack Overlay SVG Inside NO Button */
+    .crack-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .crack-line {
+      stroke: #2E054E;
+      stroke-width: 2.5;
+      fill: none;
+      stroke-linecap: square;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    .crack-line.visible {
+      opacity: 1;
+    }
+
+    /* ==================== SCREEN 3: CELEBRATION ==================== */
+    .celebration-body {
+      padding: 20px 16px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      text-align: center;
+    }
+    .finale-heading {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(14px, 4vw, 18px);
+      line-height: 1.5;
+      color: var(--purple-deep);
+      text-shadow: 2px 2px 0 #DDD6FE;
+    }
+    .finale-subtitle {
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--text-dark);
+      background: #FFFFFF;
+      border: 3px solid var(--border-dark);
+      border-radius: 6px;
+      padding: 12px 14px;
+      box-shadow: 4px 4px 0 #DDD6FE;
+    }
+
+    /* Tell Him / Share Reply Box on Celebration Screen */
+    .share-box {
+      width: 100%;
+      background: #F3E8FF;
+      border: 3px solid var(--border-dark);
+      border-radius: 6px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 4px 4px 0 #DDD6FE;
+    }
+    .share-label {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      line-height: 1.5;
+      color: var(--purple-deep);
+    }
+    .reply-input {
+      width: 100%;
+      font-family: 'Silkscreen', monospace;
+      font-size: 12px;
+      padding: 10px 11px;
+      background: #FFFFFF;
+      color: var(--text-dark);
+      border: 3px solid var(--border-dark);
+      border-radius: 6px;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .reply-input:focus {
+      border-color: var(--purple-main);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.25);
+    }
+    .share-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      width: 100%;
+    }
+    .btn-whatsapp {
+      width: 100%;
+      background: linear-gradient(180deg, #EC4899 0%, #9333EA 100%);
+      color: #FFFFFF;
+      text-shadow: 2px 2px 0 #3B0764;
+      font-size: 13px;
+      padding: 13px 14px;
+      box-shadow: 4px 4px 0 var(--border-dark), 0 0 14px rgba(236, 72, 153, 0.45);
+    }
+    .share-toast {
+      font-size: 11px;
+      font-weight: 700;
+      color: #6B21A8;
+      background: #FCE7F3;
+      border: 2px solid #9333EA;
+      border-radius: 5px;
+      padding: 6px 10px;
+      display: none;
+    }
+    .share-toast.show {
+      display: block;
+      animation: screenPop 0.2s ease;
+    }
+    .replay-btn {
+      background: #F5F3FF;
+      color: var(--border-dark);
+      border: 3px solid var(--border-dark);
+      box-shadow: 4px 4px 0 var(--border-dark);
+      border-radius: 6px;
+      padding: 11px 22px;
+      font-family: 'Silkscreen', monospace;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+    .replay-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--border-dark);
+    }
+
+    @media (max-width: 380px) {
+      .bow-stage-wrap { height: 340px; }
+      .letter-body, .finale-subtitle, .intro-sub { font-size: 12px; }
+      .pixel-btn { padding: 11px 16px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Background Starry Sky & Floating Purple Hearts -->
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+  <!-- Foreground Particle / Shatter / Celebration Canvas -->
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+  <!-- Audio Controls: Background Music (🎵) & Sound Effects (🔊) -->
+  <div class="audio-controls">
+    <button id="musicBtn" class="sound-btn music-on" type="button" aria-label="Toggle Background Music" title="Toggle Background Music">🎵</button>
+    <button id="soundBtn" class="sound-btn" type="button" aria-label="Toggle Sound Effects" title="Toggle Sound Effects">🔊</button>
+  </div>
+
+  <main class="app-stage">
+
+    <!-- ==================== SCREEN 0: FOR_YOU.EXE (INTRO) ==================== -->
+    <section id="screen0" class="screen active" aria-label="Intro Question">
+      <div class="pixel-card">
+        <div class="os-titlebar">
+          <div class="os-title-left">
+            <span>💜</span>
+            <span>FOR_YOU.EXE</span>
+          </div>
+          <div class="os-controls" aria-hidden="true">
+            <div class="os-ctrl-btn">-</div>
+            <div class="os-ctrl-btn">□</div>
+            <div class="os-ctrl-btn">×</div>
+          </div>
+        </div>
+        <div class="intro-card-inner">
+          <div class="portrait-frame">
+            <canvas id="portraitCanvas" width="120" height="120"></canvas>
+          </div>
+          <h2 class="intro-question">Do you love me? 💜</h2>
+          <p id="introSpeech" class="intro-sub">Say YES to unlock your surprise! ✨</p>
+          <div class="choices-wrap">
+            <button id="introYesBtn" class="pixel-btn btn-yes glow-only" type="button">YES 💜</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 1: CUPID_BOW.EXE ==================== -->
+    <section id="screen1" class="screen" aria-label="Cupid's Bow Mini-Game">
+      <div class="princess-banner">
+        <!-- Crisp Pixel Crown SVG -->
+        <svg class="crown-svg" viewBox="0 0 22 15" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="2" y="11" width="18" height="3" fill="#2E054E"/>
+          <rect x="1" y="4" width="20" height="8" fill="#2E054E"/>
+          <rect x="3" y="11" width="16" height="2" fill="#FDE047"/>
+          <rect x="2" y="5" width="3" height="6" fill="#FDE047"/>
+          <rect x="9" y="3" width="4" height="8" fill="#FDE047"/>
+          <rect x="17" y="5" width="3" height="6" fill="#FDE047"/>
+          <rect x="5" y="7" width="4" height="4" fill="#FACC15"/>
+          <rect x="13" y="7" width="4" height="4" fill="#FACC15"/>
+          <rect x="10" y="1" width="2" height="2" fill="#C084FC"/>
+          <rect x="2" y="3" width="2" height="2" fill="#F472B6"/>
+          <rect x="18" y="3" width="2" height="2" fill="#F472B6"/>
+          <rect x="10" y="7" width="2" height="2" fill="#A855F7"/>
+        </svg>
+        <h1 class="princess-title">For my beautiful Princess</h1>
+      </div>
+
+      <div class="pixel-card">
+        <div class="os-titlebar">
+          <div class="os-title-left">
+            <span>💘</span>
+            <span>CUPID_BOW.EXE</span>
+          </div>
+          <div class="os-controls" aria-hidden="true">
+            <div class="os-ctrl-btn">-</div>
+            <div class="os-ctrl-btn">□</div>
+            <div class="os-ctrl-btn">×</div>
+          </div>
+        </div>
+        <div class="bow-card-inner">
+          <div class="bow-stage-wrap" id="bowWrap">
+            <canvas id="bowCanvas"></canvas>
+            <div id="missToast" class="miss-toast">SO CLOSE! TRY AGAIN 💜</div>
+          </div>
+          <div class="bow-hint">PULL BACK &amp; AIM TO SHOOT THE MOVING LETTER! 💘</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 2: LOVE_LETTER.EXE ==================== -->
+    <section id="screen2" class="screen" aria-label="Love Letter">
+      <div class="pixel-card">
+        <div class="os-titlebar">
+          <div class="os-title-left">
+            <span>💜</span>
+            <span>LOVE_LETTER.EXE</span>
+          </div>
+          <div class="os-controls" aria-hidden="true">
+            <div class="os-ctrl-btn">-</div>
+            <div class="os-ctrl-btn">□</div>
+            <div class="os-ctrl-btn">×</div>
+          </div>
+        </div>
+
+        <div class="letter-card-inner">
+          <!-- 7 Decorative Purple Pixel Hearts -->
+          <div class="hearts-bar" id="heartsBar" aria-label="Love Meter"></div>
+
+          <!-- Cute Chibi Pixel Mascot -->
+          <div class="mascot-area">
+            <div class="speech-bubble" id="mascotSpeech">Hehe, what do you say? 💜</div>
+            <canvas id="mascotCanvas" class="mascot-canvas" width="132" height="132"></canvas>
+          </div>
+
+          <!-- Crisp Pixel-Bordered Love Letter -->
+          <div class="letter-panel">
+            <div class="letter-heading">My Beautiful Princess 💜</div>
+            <p class="letter-body">
+              In a sky full of a million stars, you shine the brightest to me. Every moment with you feels like magic, and I want to cherish and love you for a very long time. Will you be mine? 💜
+            </p>
+          </div>
+
+          <!-- Interactive YES / NO Buttons -->
+          <div class="choices-wrap" id="choicesWrap">
+            <button id="yesBtn" class="pixel-btn btn-yes" type="button">YES 💜</button>
+            <button id="noBtn" class="pixel-btn btn-no" type="button">
+              <span id="noBtnText">NO</span>
+              <svg class="crack-svg" viewBox="0 0 120 44" preserveAspectRatio="none" aria-hidden="true">
+                <polyline id="crack1" class="crack-line" points="28,0 36,14 26,24" />
+                <polyline id="crack2" class="crack-line" points="86,0 74,16 84,28 76,44" />
+                <polyline id="crack3" class="crack-line" points="58,0 50,18 64,26 54,44" />
+                <polyline id="crack4" class="crack-line" points="0,24 22,18 44,28 66,18" />
+                <polyline id="crack5" class="crack-line" points="120,16 96,24 72,14 48,32 18,44" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: FOREVER.EXE ==================== -->
+    <section id="screen3" class="screen" aria-label="Celebration">
+      <div class="pixel-card">
+        <div class="os-titlebar">
+          <div class="os-title-left">
+            <span>✨</span>
+            <span>FOREVER.EXE</span>
+          </div>
+          <div class="os-controls" aria-hidden="true">
+            <div class="os-ctrl-btn">-</div>
+            <div class="os-ctrl-btn">□</div>
+            <div class="os-ctrl-btn">×</div>
+          </div>
+        </div>
+
+        <div class="celebration-body">
+          <div class="finale-heading">YAY! SHE SAID YES! 💜</div>
+          <canvas id="celebrationMascotCanvas" class="mascot-canvas" width="160" height="160"></canvas>
+          <div class="finale-subtitle">
+            You just made me the happiest person in the universe! Thank you for being mine, my beautiful Princess. Forever &amp; always! 💜✨
+          </div>
+
+          <!-- Send Her YES Answer to You -->
+          <div class="share-box">
+            <div class="share-label">LET HIM KNOW YOU SAID YES! 💌</div>
+            <input
+              id="herReplyInput"
+              class="reply-input"
+              type="text"
+              maxlength="140"
+              placeholder="Add a cute note for him... 💜"
+              aria-label="Add a cute note for him"
+            />
+            <div class="share-actions">
+              <button id="whatsappBtn" class="pixel-btn btn-whatsapp" type="button">SEND TO HIM 💌</button>
+            </div>
+            <div id="shareToast" class="share-toast" role="status" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+
+      <button id="replayBtn" class="replay-btn" type="button">PLAY AGAIN ↺</button>
+    </section>
+
+  </main>
+
+  <script>
+    /* =========================================================================
+       0. WHATSAPP NUMBER CONFIGURATION (WITH COUNTRY CODE, NO '+' OR SPACES)
+    ========================================================================= */
+    const YOUR_WHATSAPP_NUMBER = "94761735310";
+
+    /* =========================================================================
+       1. 8-BIT CHIPTUNE SOUND ENGINE & DREAMY ROMANTIC BACKGROUND MUSIC
+    ========================================================================= */
+    let activeScreen = 0;
+
+    const SoundFX = (() => {
+      let ctx = null;
+      let sfxEnabled = true;
+      let musicEnabled = true;
+      let bgmMode = 'romantic';
+      let bgmTimer = null;
+      let bgmStep = 0;
+      let bgmStarted = false;
+
+      // Dreamy 8-bit music-box romantic melody (Hz, 0 = rest)
+      const romanticMelody = [
+        523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 0,
+        587.33, 698.46, 880.00, 783.99, 659.25, 587.33, 523.25, 0,
+        440.00, 523.25, 659.25, 783.99, 698.46, 659.25, 587.33, 0,
+        523.25, 587.33, 659.25, 783.99, 659.25, 523.25, 523.25, 0
+      ];
+      const romanticBass = [
+        261.63, 0, 196.00, 0, 220.00, 0, 164.81, 0,
+        174.61, 0, 220.00, 0, 196.00, 0, 146.83, 0,
+        220.00, 0, 164.81, 0, 174.61, 0, 196.00, 0,
+        261.63, 0, 196.00, 0, 261.63, 0, 196.00, 0
+      ];
+
+      // Joyful celebration 8-bit melody
+      const celebrationMelody = [
+        523.25, 659.25, 783.99, 1046.50, 987.77, 1046.50, 783.99, 0,
+        880.00, 1046.50, 987.77, 880.00, 783.99, 659.25, 783.99, 0,
+        698.46, 880.00, 783.99, 659.25, 587.33, 659.25, 783.99, 880.00,
+        1046.50, 0, 987.77, 1046.50, 1318.51, 0, 1046.50, 0
+      ];
+      const celebrationBass = [
+        261.63, 329.63, 392.00, 329.63, 261.63, 329.63, 392.00, 0,
+        220.00, 261.63, 329.63, 261.63, 196.00, 246.94, 293.66, 0,
+        174.61, 220.00, 261.63, 220.00, 196.00, 246.94, 293.66, 392.00,
+        261.63, 329.63, 392.00, 523.25, 261.63, 0, 261.63, 0
+      ];
+
+      function ensureCtx() {
+        try {
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) ctx = new AudioCtx();
+          }
+          if (ctx && ctx.state === 'suspended') {
+            ctx.resume();
+          }
+        } catch (e) {
+          // Audio unavailable
+        }
+        return ctx;
+      }
+
+      function playTone(freq, type = 'square', duration = 0.12, vol = 0.08, delay = 0) {
+        const audio = ensureCtx();
+        if (!audio || !freq) return;
+        try {
+          const now = audio.currentTime + delay;
+          const osc = audio.createOscillator();
+          const gain = audio.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(audio.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (e) {
+          // Ignore oscillator scheduling errors
+        }
+      }
+
+      function tickBGM() {
+        if (!musicEnabled) return;
+        const audio = ensureCtx();
+        if (!audio || audio.state !== 'running') return;
+
+        const melody = bgmMode === 'celebration' ? celebrationMelody : romanticMelody;
+        const bass = bgmMode === 'celebration' ? celebrationBass : romanticBass;
+        const idx = bgmStep % melody.length;
+
+        if (melody[idx]) {
+          playTone(melody[idx], 'triangle', bgmMode === 'celebration' ? 0.22 : 0.34, 0.045, 0);
+          playTone(melody[idx] * 2, 'sine', 0.14, 0.012, 0.01);
+        }
+        if (bass[idx]) {
+          playTone(bass[idx], 'sine', 0.32, 0.032, 0);
+        }
+        bgmStep++;
+      }
+
+      function startBGM() {
+        if (!musicEnabled) return;
+        ensureCtx();
+        if (bgmTimer) clearInterval(bgmTimer);
+        bgmStarted = true;
+        const tempoMs = bgmMode === 'celebration' ? 210 : 320;
+        bgmTimer = setInterval(tickBGM, tempoMs);
+      }
+
+      function stopBGM() {
+        if (bgmTimer) {
+          clearInterval(bgmTimer);
+          bgmTimer = null;
+        }
+      }
+
+      function setBGMMode(mode) {
+        if (bgmMode === mode && bgmTimer) return;
+        bgmMode = mode;
+        bgmStep = 0;
+        if (musicEnabled && bgmStarted) {
+          startBGM();
+        }
+      }
+
+      return {
+        unlock() {
+          ensureCtx();
+          if (musicEnabled && !bgmStarted) {
+            startBGM();
+          }
+        },
+        toggleSFX() {
+          sfxEnabled = !sfxEnabled;
+          return sfxEnabled;
+        },
+        toggleMusic() {
+          musicEnabled = !musicEnabled;
+          if (musicEnabled) {
+            startBGM();
+          } else {
+            stopBGM();
+          }
+          return musicEnabled;
+        },
+        setBGMMode,
+        playPull() {
+          if (!sfxEnabled) return;
+          playTone(260, 'triangle', 0.06, 0.04);
+        },
+        playShoot() {
+          if (!sfxEnabled) return;
+          playTone(440, 'triangle', 0.08, 0.07, 0);
+          playTone(660, 'triangle', 0.10, 0.06, 0.04);
+          playTone(880, 'sine', 0.12, 0.05, 0.08);
+        },
+        playHit() {
+          if (!sfxEnabled) return;
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            playTone(f, 'square', 0.14, 0.055, i * 0.065);
+          });
+        },
+        playMiss() {
+          if (!sfxEnabled) return;
+          playTone(300, 'sawtooth', 0.11, 0.045, 0);
+          playTone(210, 'sawtooth', 0.15, 0.045, 0.09);
+        },
+        playCrack(stage) {
+          if (!sfxEnabled) return;
+          const base = Math.max(150, 340 - stage * 30);
+          playTone(base, 'square', 0.07, 0.06, 0);
+          playTone(base * 0.72, 'sawtooth', 0.10, 0.06, 0.05);
+        },
+        playShatter() {
+          if (!sfxEnabled) return;
+          [540, 410, 320, 240, 170, 120].forEach((f, i) => {
+            playTone(f, 'sawtooth', 0.09, 0.06, i * 0.035);
+          });
+        },
+        playYes() {
+          if (!sfxEnabled) return;
+          [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+            playTone(f, 'square', 0.18, 0.06, i * 0.07);
+          });
+        }
+      };
+    })();
+
+    const musicBtn = document.getElementById('musicBtn');
+    const soundBtn = document.getElementById('soundBtn');
+
+    musicBtn.addEventListener('click', () => {
+      const on = SoundFX.toggleMusic();
+      musicBtn.textContent = on ? '🎵' : '🔇';
+      musicBtn.classList.toggle('music-on', on);
+    });
+
+    soundBtn.addEventListener('click', () => {
+      const on = SoundFX.toggleSFX();
+      soundBtn.textContent = on ? '🔊' : '🔈';
+    });
+
+    // Unlock audio and start background music on first interaction
+    function handleFirstInteraction() {
+      SoundFX.unlock();
+      window.removeEventListener('pointerdown', handleFirstInteraction);
+      window.removeEventListener('keydown', handleFirstInteraction);
+    }
+    window.addEventListener('pointerdown', handleFirstInteraction, { passive: true });
+    window.addEventListener('keydown', handleFirstInteraction, { passive: true });
+
+    /* =========================================================================
+       2. STARRY PURPLE BACKGROUND & FOREGROUND PARTICLE / SHATTER ENGINE
+    ========================================================================= */
+    const bgCanvas = document.getElementById('bgCanvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    const fxCanvas = document.getElementById('fxCanvas');
+    const fxCtx = fxCanvas.getContext('2d');
+
+    let stars = [];
+    let bgHearts = [];
+    let fxParticles = [];
+    let shatterShards = [];
+
+    function drawPixelHeart(ctx, cx, cy, px, fill, outline = null) {
+      const pattern = [
+        '0110110',
+        '1111111',
+        '1111111',
+        '0111110',
+        '0011100',
+        '0001000'
+      ];
+      const w = 7 * px;
+      const h = 6 * px;
+      const sx = Math.round(cx - w / 2);
+      const sy = Math.round(cy - h / 2);
+
+      if (outline) {
+        ctx.fillStyle = outline;
+        for (let r = 0; r < pattern.length; r++) {
+          for (let c = 0; c < pattern[r].length; c++) {
+            if (pattern[r][c] === '1') {
+              ctx.fillRect(sx + c * px - 1, sy + r * px - 1, px + 2, px + 2);
+            }
+          }
+        }
+      }
+      ctx.fillStyle = fill;
+      for (let r = 0; r < pattern.length; r++) {
+        for (let c = 0; c < pattern[r].length; c++) {
+          if (pattern[r][c] === '1') {
+            ctx.fillRect(sx + c * px, sy + r * px, px, px);
+          }
+        }
+      }
+    }
+
+    function initBackground() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      bgCanvas.width = w;
+      bgCanvas.height = h;
+      fxCanvas.width = w;
+      fxCanvas.height = h;
+
+      stars = [];
+      const starCount = Math.min(85, Math.floor((w * h) / 9500));
+      for (let i = 0; i < starCount; i++) {
+        stars.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          size: Math.random() > 0.72 ? 3 : 2,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.015 + Math.random() * 0.03,
+          color: Math.random() > 0.8 ? '#FDE047' : '#E9D5FF'
+        });
+      }
+
+      bgHearts = [];
+      const heartColors = ['#A855F7', '#C084FC', '#F472B6', '#7C3AED'];
+      for (let i = 0; i < 14; i++) {
+        bgHearts.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          px: Math.random() > 0.5 ? 2 : 3,
+          vy: 0.28 + Math.random() * 0.45,
+          swayAmp: 0.25 + Math.random() * 0.5,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.16 + Math.random() * 0.22,
+          color: heartColors[i % heartColors.length]
+        });
+      }
+    }
+
+    function spawnHeartBurst(x, y, count = 26) {
+      const colors = ['#A855F7', '#EC4899', '#FDE047', '#C084FC', '#F472B6'];
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 2.2 + Math.random() * 5.8;
+        fxParticles.push({
+          x,
+          y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 2.2,
+          gravity: 0.14,
+          life: 1,
+          decay: 0.013 + Math.random() * 0.014,
+          px: Math.random() > 0.45 ? 3 : 2,
+          color: colors[i % colors.length],
+          isHeart: Math.random() > 0.25
+        });
+      }
+    }
+
+    function spawnShatterFromElement(el) {
+      const rect = el.getBoundingClientRect();
+      const cols = 7;
+      const rows = 4;
+      const cellW = rect.width / cols;
+      const cellH = rect.height / rows;
+      const palette = ['#F3E8FF', '#DDD6FE', '#C4B5FD', '#2E054E', '#A855F7'];
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const isEdge = r === 0 || r === rows - 1 || c === 0 || c === cols - 1;
+          const sx = rect.left + c * cellW + cellW / 2;
+          const sy = rect.top + r * cellH + cellH / 2;
+          const spreadX = (c - (cols - 1) / 2) * 1.6 + (Math.random() - 0.5) * 3.2;
+          shatterShards.push({
+            x: sx,
+            y: sy,
+            w: Math.max(8, cellW * (0.75 + Math.random() * 0.4)),
+            h: Math.max(7, cellH * (0.75 + Math.random() * 0.4)),
+            vx: spreadX,
+            vy: -3.2 - Math.random() * 4.5,
+            gravity: 0.34,
+            rot: (Math.random() - 0.5) * 0.5,
+            vRot: (Math.random() - 0.5) * 0.26,
+            color: isEdge ? '#2E054E' : palette[Math.floor(Math.random() * (palette.length - 1))],
+            life: 1
+          });
+        }
+      }
+    }
+
+    function renderBgAndFxLoop() {
+      // 1. Background Stars & Floating Hearts
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+      for (let i = 0; i < stars.length; i++) {
+        const s = stars[i];
+        s.phase += s.speed;
+        const alpha = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(s.phase));
+        bgCtx.globalAlpha = alpha;
+        bgCtx.fillStyle = s.color;
+        bgCtx.fillRect(Math.round(s.x), Math.round(s.y), s.size, s.size);
+      }
+
+      for (let i = 0; i < bgHearts.length; i++) {
+        const h = bgHearts[i];
+        h.y -= h.vy;
+        h.phase += 0.02;
+        h.x += Math.sin(h.phase) * h.swayAmp;
+        if (h.y < -24) {
+          h.y = bgCanvas.height + 24;
+          h.x = Math.random() * bgCanvas.width;
+        }
+        bgCtx.globalAlpha = h.alpha;
+        drawPixelHeart(bgCtx, h.x, h.y, h.px, h.color);
+      }
+      bgCtx.globalAlpha = 1;
+
+      // 2. Foreground FX Particles & Shatter Shards
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+
+      // Gentle celebration sparkles on Screen 3
+      if (activeScreen === 3 && Math.random() < 0.12) {
+        fxParticles.push({
+          x: Math.random() * fxCanvas.width,
+          y: -12,
+          vx: (Math.random() - 0.5) * 1.4,
+          vy: 1.5 + Math.random() * 2.1,
+          gravity: 0.02,
+          life: 1,
+          decay: 0.007,
+          px: Math.random() > 0.5 ? 3 : 2,
+          color: ['#A855F7', '#EC4899', '#FDE047', '#C084FC'][Math.floor(Math.random() * 4)],
+          isHeart: true
+        });
+      }
+
+      for (let i = fxParticles.length - 1; i >= 0; i--) {
+        const p = fxParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.life -= p.decay;
+        if (p.life <= 0 || p.y > fxCanvas.height + 30) {
+          fxParticles.splice(i, 1);
+          continue;
+        }
+        fxCtx.globalAlpha = Math.max(0, p.life);
+        if (p.isHeart) {
+          drawPixelHeart(fxCtx, p.x, p.y, p.px, p.color, '#2E054E');
+        } else {
+          fxCtx.fillStyle = p.color;
+          fxCtx.fillRect(Math.round(p.x), Math.round(p.y), p.px * 2, p.px * 2);
+        }
+      }
+
+      for (let i = shatterShards.length - 1; i >= 0; i--) {
+        const sh = shatterShards[i];
+        sh.x += sh.vx;
+        sh.y += sh.vy;
+        sh.vy += sh.gravity;
+        sh.rot += sh.vRot;
+        if (sh.y > fxCanvas.height + 50) {
+          shatterShards.splice(i, 1);
+          continue;
+        }
+        fxCtx.save();
+        fxCtx.translate(sh.x, sh.y);
+        fxCtx.rotate(sh.rot);
+        fxCtx.globalAlpha = 1;
+        fxCtx.fillStyle = sh.color;
+        fxCtx.fillRect(-sh.w / 2, -sh.h / 2, sh.w, sh.h);
+        fxCtx.strokeStyle = '#2E054E';
+        fxCtx.lineWidth = 2;
+        fxCtx.strokeRect(-sh.w / 2, -sh.h / 2, sh.w, sh.h);
+        fxCtx.restore();
+      }
+      fxCtx.globalAlpha = 1;
+
+      requestAnimationFrame(renderBgAndFxLoop);
+    }
+
+    /* =========================================================================
+       2B. SCREEN 0: CUSTOM PIXEL PORTRAIT & INTRO YES BUTTON
+    ========================================================================= */
+    const portraitCanvas = document.getElementById('portraitCanvas');
+    const portraitCtx = portraitCanvas.getContext('2d');
+    const introYesBtn = document.getElementById('introYesBtn');
+    let portraitFrame = 0;
+
+    function drawPixelPortrait(frame) {
+      const ctx = portraitCtx;
+      ctx.clearRect(0, 0, 120, 120);
+      const s = 5; // Crisp 24x24 pixel grid on 120x120 canvas
+      const px = (x, y, w, h, color) => {
+        ctx.fillStyle = color;
+        ctx.fillRect(x * s, y * s, w * s, h * s);
+      };
+
+      const bob = Math.sin(frame * 0.08) > 0.3 ? -1 : 0;
+      const blink = frame % 130 > 123;
+
+      // Floating pink heart beside portrait
+      const hy = 3 + (Math.sin(frame * 0.1) > 0 ? 0 : 1);
+      px(19, hy, 1, 1, '#ec4899');
+      px(21, hy, 1, 1, '#ec4899');
+      px(19, hy + 1, 3, 1, '#ec4899');
+      px(20, hy + 2, 1, 1, '#ec4899');
+
+      // White collared shirt (moves gently with bob while staying anchored to bottom)
+      px(5, 18 + bob, 14, 1, '#f8fafc');            // rounded top shoulders
+      px(4, 19 + bob, 16, 5 - bob, '#f8fafc');      // main shirt body to bottom edge
+
+      // Maroon vertical stripes
+      px(6, 19 + bob, 1, 5 - bob, '#881337');
+      px(9, 20 + bob, 1, 4 - bob, '#881337');
+      px(14, 20 + bob, 1, 4 - bob, '#881337');
+      px(17, 19 + bob, 1, 5 - bob, '#881337');
+
+      // Center shirt placket & button
+      px(11, 21 + bob, 2, 3 - bob, '#e2e8f0');
+      px(11, 22 + bob, 1, 1, '#1e0936');
+
+      // Continuous neck seamlessly connected into V-collar (no gap when bobbing!)
+      px(10, 16 + bob, 4, 4, '#8d5536');            // main neck
+      px(11, 20 + bob, 2, 1, '#8d5536');            // clean V-neck tip
+      px(10, 17 + bob, 4, 1, '#703f26');            // soft chin shadow on neck
+
+      // Crisp collar lapels framing the neck
+      px(8, 18 + bob, 2, 2, '#e2e8f0');
+      px(14, 18 + bob, 2, 2, '#e2e8f0');
+      px(10, 20 + bob, 1, 1, '#e2e8f0');
+      px(13, 20 + bob, 1, 1, '#e2e8f0');
+
+      // Ears
+      px(6, 10 + bob, 1, 3, '#8d5536');
+      px(17, 10 + bob, 1, 3, '#8d5536');
+
+      // Face (warm brown skin)
+      px(7, 7 + bob, 10, 9, '#9c6140');
+      px(8, 16 + bob, 8, 1, '#9c6140');
+      // Forehead highlight
+      px(9, 7 + bob, 6, 2, '#ae704d');
+
+      // Curly / wavy dark hair
+      px(6, 4 + bob, 12, 4, '#18141c');
+      px(7, 3 + bob, 10, 2, '#18141c');
+      px(8, 2 + bob, 7, 1, '#18141c');
+      // Wavy hair tufts & shine
+      px(6, 7 + bob, 1, 3, '#18141c');
+      px(17, 7 + bob, 1, 3, '#18141c');
+      px(9, 4 + bob, 2, 1, '#2d2636');
+      px(13, 3 + bob, 2, 1, '#2d2636');
+      px(10, 6 + bob, 3, 1, '#18141c'); // front curl
+
+      // Eyebrows
+      px(8, 9 + bob, 3, 1, '#1c1518');
+      px(13, 9 + bob, 3, 1, '#1c1518');
+
+      // Eyes (blinking)
+      if (blink) {
+        px(8, 11 + bob, 3, 1, '#1c1518');
+        px(13, 11 + bob, 3, 1, '#1c1518');
+      } else {
+        px(8, 10 + bob, 2, 2, '#1a1114');
+        px(14, 10 + bob, 2, 2, '#1a1114');
+        // Eye sparkles
+        px(8, 10 + bob, 1, 1, '#ffffff');
+        px(14, 10 + bob, 1, 1, '#ffffff');
+      }
+
+      // Soft cheeks
+      px(7, 12 + bob, 1, 1, '#b86a5e');
+      px(16, 12 + bob, 1, 1, '#b86a5e');
+
+      // Nose
+      px(11, 11 + bob, 2, 2, '#874e31');
+
+      // Neat mustache & beard along jawline
+      px(9, 13 + bob, 6, 1, '#291c1a'); // mustache
+      px(7, 14 + bob, 1, 2, '#291c1a'); // left jawline
+      px(16, 14 + bob, 1, 2, '#291c1a'); // right jawline
+      px(8, 15 + bob, 2, 2, '#291c1a');
+      px(14, 15 + bob, 2, 2, '#291c1a');
+      px(10, 16 + bob, 4, 1, '#291c1a'); // chin beard
+
+      // Warm smile
+      px(10, 14 + bob, 4, 1, '#c97b74');
+      px(11, 14 + bob, 2, 1, '#e39a93');
+    }
+
+    introYesBtn.addEventListener('click', () => {
+      SoundFX.unlock();
+      SoundFX.playHit();
+      spawnHeartBurst(window.innerWidth / 2, window.innerHeight / 2, 32);
+      showScreen(1);
+    });
+
+    /* =========================================================================
+       3. SCREEN 1: SLINGSHOT ANGLE-ABLE CUPID'S BOW & MOVING ENVELOPE
+    ========================================================================= */
+    const bowWrap = document.getElementById('bowWrap');
+    const bowCanvas = document.getElementById('bowCanvas');
+    const bowCtx = bowCanvas.getContext('2d');
+    const missToast = document.getElementById('missToast');
+    let missToastTimer = null;
+
+    const bowState = {
+      envX: 180,
+      envY: 64,
+      envW: 76,
+      envH: 48,
+      envVx: 1.7,
+      envelopeOpen: false,
+      envelopeHit: false,
+      openAnim: 0,
+      bowX: 180,
+      bowY: 292,
+      isHolding: false,
+      pointerId: null,
+      startX: 0,
+      startY: 0,
+      angle: 0,
+      pull: 0,
+      pullPx: 0,
+      arrow: null,
+      trail: [],
+      tick: 0
+    };
+
+    function resizeBowCanvas() {
+      const w = Math.max(260, bowWrap.clientWidth || 360);
+      const h = Math.max(300, bowWrap.clientHeight || 370);
+      bowCanvas.width = w;
+      bowCanvas.height = h;
+      bowState.bowX = Math.round(w / 2);
+      bowState.bowY = Math.round(h - 78);
+      if (bowState.envX < 54 || bowState.envX > w - 54) {
+        bowState.envX = Math.round(w / 2);
+      }
+    }
+
+    function showMissToast() {
+      missToast.classList.add('show');
+      clearTimeout(missToastTimer);
+      missToastTimer = setTimeout(() => {
+        missToast.classList.remove('show');
+      }, 1050);
+    }
+
+    function getCanvasPos(e) {
+      const rect = bowCanvas.getBoundingClientRect();
+      return {
+        x: ((e.clientX - rect.left) / rect.width) * bowCanvas.width,
+        y: ((e.clientY - rect.top) / rect.height) * bowCanvas.height
+      };
+    }
+
+    bowCanvas.addEventListener('pointerdown', (e) => {
+      if (activeScreen !== 1 || bowState.envelopeHit || bowState.arrow) return;
+      SoundFX.unlock();
+      e.preventDefault();
+      bowCanvas.setPointerCapture(e.pointerId);
+      const pos = getCanvasPos(e);
+      bowState.isHolding = true;
+      bowState.pointerId = e.pointerId;
+      bowState.startX = pos.x;
+      bowState.startY = pos.y;
+      bowState.pull = 0.08;
+      bowState.pullPx = 3;
+      SoundFX.playPull();
+    });
+
+    bowCanvas.addEventListener('pointermove', (e) => {
+      if (!bowState.isHolding || e.pointerId !== bowState.pointerId) return;
+      e.preventDefault();
+      const pos = getCanvasPos(e);
+
+      // Slingshot vector: drag down to pull back, drag left/right to aim angle
+      const pullDx = pos.x - bowState.startX;
+      const pullDy = Math.max(0, pos.y - bowState.startY);
+      const effectiveY = Math.max(22, pullDy);
+
+      // Opposite of horizontal drag aims the bow left/right
+      const rawAngle = Math.atan2(-pullDx, effectiveY);
+      bowState.angle = Math.max(-0.98, Math.min(0.98, rawAngle));
+
+      const dist = Math.hypot(pullDx * 0.65, pullDy);
+      bowState.pull = Math.min(1, Math.max(0.08, dist / 95));
+      bowState.pullPx = bowState.pull * 30;
+    });
+
+    function releaseBow(e) {
+      if (!bowState.isHolding || e.pointerId !== bowState.pointerId) return;
+      bowState.isHolding = false;
+      bowState.pointerId = null;
+
+      if (bowState.pull >= 0.16 && !bowState.envelopeHit) {
+        const speed = 8.2 + bowState.pull * 7.8;
+        bowState.arrow = {
+          x: bowState.bowX,
+          y: bowState.bowY - 6,
+          vx: Math.sin(bowState.angle) * speed,
+          vy: -Math.cos(bowState.angle) * speed,
+          angle: bowState.angle
+        };
+        bowState.trail = [];
+        SoundFX.playShoot();
+      }
+
+      bowState.pull = 0;
+      bowState.pullPx = 0;
+    }
+
+    bowCanvas.addEventListener('pointerup', releaseBow);
+    bowCanvas.addEventListener('pointercancel', releaseBow);
+
+    function drawPixelEnvelope(ctx, cx, cy, w, h, isOpen, openAnim) {
+      const x = Math.round(cx - w / 2);
+      const y = Math.round(cy - h / 2);
+      const progress = Math.min(1, openAnim);
+
+      // Soft pixel shadow
+      ctx.fillStyle = '#DDD6FE';
+      ctx.fillRect(x + 5, y + 5, w, h);
+
+      if (isOpen) {
+        // 1. Back layer: Opened top flap pointing upward
+        const flapY = y - Math.round(progress * 26);
+        ctx.beginPath();
+        ctx.moveTo(x + 1, y + 1);
+        ctx.lineTo(cx, flapY);
+        ctx.lineTo(x + w - 1, y + 1);
+        ctx.closePath();
+        ctx.fillStyle = '#EDE9FE';
+        ctx.fill();
+        ctx.strokeStyle = '#2E054E';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // 2. Middle layer: Cute letter paper emerging cleanly from INSIDE the envelope
+        const peek = Math.round(progress * 20);
+        if (peek > 2) {
+          const paperX = x + 10;
+          const paperY = y - peek;
+          const paperW = w - 20;
+          const paperH = peek + 6;
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(paperX, paperY, paperW, paperH);
+          ctx.strokeStyle = '#2E054E';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(paperX, paperY, paperW, paperH);
+
+          // Tiny pixel writing lines on the peeking letter
+          if (peek > 8) {
+            ctx.fillStyle = '#C084FC';
+            ctx.fillRect(paperX + 8, paperY + 6, paperW - 16, 2);
+          }
+          if (peek > 14) {
+            ctx.fillStyle = '#DDD6FE';
+            ctx.fillRect(paperX + 12, paperY + 11, paperW - 24, 2);
+          }
+        }
+
+        // 3. Front layer: Envelope front pocket covering the bottom of the paper
+        ctx.fillStyle = '#FAF5FF';
+        ctx.fillRect(x, y, w, h);
+
+        // Subtle envelope fold creases on front pocket
+        ctx.strokeStyle = '#DDD6FE';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x + 2, y + h - 2);
+        ctx.lineTo(cx, y + Math.round(h * 0.44));
+        ctx.lineTo(x + w - 2, y + h - 2);
+        ctx.stroke();
+
+        // Crisp front border
+        ctx.strokeStyle = '#2E054E';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(x, y, w, h);
+
+        // 4. Floating pink pixel heart popping out of the opened letter
+        drawPixelHeart(ctx, cx, y - Math.round(progress * 18) - 4, 3, '#EC4899', '#2E054E');
+      } else {
+        // Closed envelope body
+        ctx.fillStyle = '#FAF5FF';
+        ctx.fillRect(x, y, w, h);
+
+        // Pixel border
+        ctx.strokeStyle = '#2E054E';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(x, y, w, h);
+
+        // Closed downward flap
+        ctx.beginPath();
+        ctx.moveTo(x + 2, y + 2);
+        ctx.lineTo(cx, y + Math.round(h * 0.56));
+        ctx.lineTo(x + w - 2, y + 2);
+        ctx.closePath();
+        ctx.fillStyle = '#F3E8FF';
+        ctx.fill();
+        ctx.strokeStyle = '#2E054E';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Purple pixel heart seal
+        drawPixelHeart(ctx, cx, y + Math.round(h * 0.54), 3, '#8B5CF6', '#2E054E');
+      }
+    }
+
+    function drawPixelArrow(ctx, x, y, angle) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+
+      // Arrow shaft
+      ctx.fillStyle = '#2E054E';
+      ctx.fillRect(-3, -24, 6, 44);
+      ctx.fillStyle = '#FDE047';
+      ctx.fillRect(-1.5, -22, 3, 40);
+
+      // Fletching feathers
+      ctx.fillStyle = '#EC4899';
+      ctx.fillRect(-7, 13, 5, 5);
+      ctx.fillRect(2, 13, 5, 5);
+      ctx.fillStyle = '#A855F7';
+      ctx.fillRect(-6, 8, 4, 4);
+      ctx.fillRect(2, 8, 4, 4);
+
+      // Purple heart arrowhead
+      drawPixelHeart(ctx, 0, -25, 2.5, '#8B5CF6', '#2E054E');
+      ctx.restore();
+    }
+
+    function drawCupidBow(ctx, cx, cy, angle, pullPx, hasArrow) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+
+      const leftTipX = -38;
+      const rightTipX = 38;
+      const tipY = 8;
+      const stringY = tipY + pullPx;
+
+      // Bowstring
+      ctx.strokeStyle = '#2E054E';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(leftTipX, tipY);
+      ctx.lineTo(0, stringY);
+      ctx.lineTo(rightTipX, tipY);
+      ctx.stroke();
+
+      // Stepped pixel-art golden bow arc
+      const arcSteps = [
+        [-38, 6], [-32, 0], [-25, -6], [-17, -11], [-8, -14],
+        [0, -15], [8, -14], [17, -11], [25, -6], [32, 0], [38, 6]
+      ];
+      for (let i = 0; i < arcSteps.length; i++) {
+        const [bx, by] = arcSteps[i];
+        ctx.fillStyle = '#2E054E';
+        ctx.fillRect(bx - 5, by - 5, 10, 10);
+      }
+      for (let i = 0; i < arcSteps.length; i++) {
+        const [bx, by] = arcSteps[i];
+        ctx.fillStyle = i % 2 === 0 ? '#FDE047' : '#FACC15';
+        ctx.fillRect(bx - 3, by - 3, 6, 6);
+      }
+
+      // Bow grip center gem
+      ctx.fillStyle = '#A855F7';
+      ctx.fillRect(-4, -17, 8, 8);
+
+      // Loaded arrow resting on bowstring
+      if (hasArrow) {
+        drawPixelArrow(ctx, 0, -6 + pullPx, 0);
+      }
+      ctx.restore();
+    }
+
+    function renderBowLoop() {
+      if (activeScreen === 1) {
+        bowState.tick++;
+        const w = bowCanvas.width;
+        const h = bowCanvas.height;
+
+        bowCtx.clearRect(0, 0, w, h);
+
+        // Subtle pixel dot background inside bow canvas
+        bowCtx.fillStyle = '#F3E8FF';
+        for (let gx = 14; gx < w; gx += 22) {
+          for (let gy = 14; gy < h; gy += 22) {
+            bowCtx.fillRect(gx, gy, 3, 3);
+          }
+        }
+
+        // Subtle guide line behind bow
+        bowCtx.fillStyle = '#EDE9FE';
+        bowCtx.fillRect(24, bowState.bowY + 12, w - 48, 4);
+
+        // Update moving envelope
+        if (!bowState.envelopeHit) {
+          const margin = bowState.envW / 2 + 18;
+          bowState.envX += bowState.envVx;
+          if (bowState.envX >= w - margin) {
+            bowState.envX = w - margin;
+            bowState.envVx = -Math.abs(bowState.envVx);
+          } else if (bowState.envX <= margin) {
+            bowState.envX = margin;
+            bowState.envVx = Math.abs(bowState.envVx);
+          }
+        } else {
+          bowState.openAnim = Math.min(1, bowState.openAnim + 0.06);
+        }
+
+        const floatY = bowState.envY + Math.sin(bowState.tick * 0.06) * 4;
+
+        // Dotted aiming trajectory when holding & aiming
+        if (bowState.isHolding && bowState.pull > 0.08 && !bowState.envelopeHit) {
+          const dirX = Math.sin(bowState.angle);
+          const dirY = -Math.cos(bowState.angle);
+          for (let step = 1; step <= 13; step++) {
+            const dist = step * 20;
+            const dx = bowState.bowX + dirX * dist;
+            const dy = bowState.bowY - 14 + dirY * dist;
+            if (dy < 16 || dx < 10 || dx > w - 10) break;
+            bowCtx.fillStyle = step % 2 === 0 ? '#A855F7' : '#C084FC';
+            bowCtx.fillRect(Math.round(dx - 3), Math.round(dy - 3), 6, 6);
+          }
+        }
+
+        // Draw moving envelope
+        drawPixelEnvelope(
+          bowCtx,
+          bowState.envX,
+          floatY,
+          bowState.envW,
+          bowState.envH,
+          bowState.envelopeOpen,
+          bowState.openAnim
+        );
+
+        // Update & draw flying arrow
+        if (bowState.arrow) {
+          const a = bowState.arrow;
+          a.x += a.vx;
+          a.y += a.vy;
+          bowState.trail.push({ x: a.x, y: a.y, life: 1 });
+
+          // Draw sparkle trail
+          for (let i = bowState.trail.length - 1; i >= 0; i--) {
+            const t = bowState.trail[i];
+            t.life -= 0.08;
+            if (t.life <= 0) {
+              bowState.trail.splice(i, 1);
+              continue;
+            }
+            bowCtx.globalAlpha = t.life;
+            bowCtx.fillStyle = i % 2 === 0 ? '#EC4899' : '#A855F7';
+            bowCtx.fillRect(Math.round(t.x - 3), Math.round(t.y - 3), 6, 6);
+          }
+          bowCtx.globalAlpha = 1;
+
+          drawPixelArrow(bowCtx, a.x, a.y, a.angle);
+
+          // Arrow tip coordinates for hit check
+          const tipX = a.x + Math.sin(a.angle) * 24;
+          const tipY = a.y - Math.cos(a.angle) * 24;
+          const hitPad = 10;
+
+          if (
+            tipX >= bowState.envX - bowState.envW / 2 - hitPad &&
+            tipX <= bowState.envX + bowState.envW / 2 + hitPad &&
+            tipY >= floatY - bowState.envH / 2 - hitPad &&
+            tipY <= floatY + bowState.envH / 2 + hitPad
+          ) {
+            bowState.envelopeHit = true;
+            bowState.envelopeOpen = true;
+            bowState.openAnim = 0;
+            bowState.arrow = null;
+            SoundFX.playHit();
+
+            // Burst hearts on global fxCanvas at envelope screen position
+            const rect = bowCanvas.getBoundingClientRect();
+            const screenX = rect.left + (bowState.envX / w) * rect.width;
+            const screenY = rect.top + (floatY / h) * rect.height;
+            spawnHeartBurst(screenX, screenY, 30);
+
+            setTimeout(() => {
+              if (activeScreen === 1 && bowState.envelopeHit) {
+                showScreen(2);
+              }
+            }, 780);
+          } else if (a.x < -40 || a.x > w + 40 || a.y < -40 || a.y > h + 40) {
+            bowState.arrow = null;
+            bowState.trail = [];
+            SoundFX.playMiss();
+            showMissToast();
+          }
+        }
+
+        // Draw Cupid's Bow at bottom center
+        drawCupidBow(
+          bowCtx,
+          bowState.bowX,
+          bowState.bowY,
+          bowState.angle,
+          bowState.pullPx,
+          !bowState.arrow && !bowState.envelopeHit
+        );
+      }
+      requestAnimationFrame(renderBowLoop);
+    }
+
+    /* =========================================================================
+       4. SCREEN 2: LOVE METER, CUTE PIXEL MASCOT & CLICK-ONLY SHATTERING NO BTN
+    ========================================================================= */
+    const heartsBar = document.getElementById('heartsBar');
+    const mascotSpeech = document.getElementById('mascotSpeech');
+    const mascotCanvas = document.getElementById('mascotCanvas');
+    const celebrationMascotCanvas = document.getElementById('celebrationMascotCanvas');
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+    const noBtnText = document.getElementById('noBtnText');
+
+    let mascotMood = 'happy';
+    let noClickCount = 0;
+    let totalNoAttempts = 0;
+
+    function createHeartSVG(filled) {
+      const fill = filled ? '#8B5CF6' : '#E9D5FF';
+      const shine = filled ? '#DDD6FE' : '#FAF5FF';
+      return `
+        <svg width="22" height="20" viewBox="0 0 11 10" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M2 0h2v1h1v1h1V1h1V0h2v1h1v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V9H4V8H3V7H2V6H1V5H0V2h1V1h1V0z" fill="#2E054E"/>
+          <path d="M2 1h2v1h1v1h1V2h1V1h2v1h1v3H9v1H8v1H7v1H6v1H5V8H4V7H3V6H2V5H1V2h1V1z" fill="${fill}"/>
+          <rect x="2" y="2" width="1" height="1" fill="${shine}"/>
+        </svg>
+      `;
+    }
+
+    function renderHeartsBar(filledCount) {
+      heartsBar.innerHTML = '';
+      for (let i = 1; i <= 7; i++) {
+        const slot = document.createElement('div');
+        slot.className = 'heart-slot' + (i <= filledCount ? ' filled' : '');
+        slot.innerHTML = createHeartSVG(i <= filledCount);
+        heartsBar.appendChild(slot);
+      }
+    }
+
+    // Adorable Pixel-Art Chibi Puppy Mascot holding a Purple Heart
+    function drawChibiMascot(canvas, mood, time) {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const u = Math.floor(w / 22);
+      const ox = Math.floor((w - 22 * u) / 2);
+      const bounce = mood === 'celebrate'
+        ? Math.round(Math.abs(Math.sin(time * 0.009)) * -u * 1.6)
+        : Math.round(Math.sin(time * 0.005) * (u * 0.45));
+      const oy = Math.floor((h - 22 * u) / 2) + bounce;
+
+      function px(x, y, pw, ph, color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(ox + x * u, oy + y * u, pw * u, ph * u);
+      }
+
+      // Ground shadow
+      ctx.fillStyle = 'rgba(139, 92, 246, 0.22)';
+      ctx.fillRect(ox + 5 * u, Math.floor((h - 22 * u) / 2) + 20 * u, 12 * u, 2 * u);
+
+      // Wagging tail (purple)
+      const tailShift = Math.sin(time * (mood === 'celebrate' ? 0.025 : 0.01)) > 0 ? 1 : 0;
+      px(16 + tailShift, 15, 2, 3, '#2E054E');
+      px(16 + tailShift, 16, 1, 2, '#7E22CE');
+
+      // Floppy ears (perked up when celebrating)
+      if (mood === 'celebrate') {
+        px(3, 3, 4, 5, '#2E054E');
+        px(4, 4, 2, 3, '#7E22CE');
+        px(15, 3, 4, 5, '#2E054E');
+        px(16, 4, 2, 3, '#7E22CE');
+      } else {
+        px(2, 6, 4, 6, '#2E054E');
+        px(3, 7, 2, 4, '#7E22CE');
+        px(16, 6, 4, 6, '#2E054E');
+        px(17, 7, 2, 4, '#7E22CE');
+      }
+
+      // Head outline & base purple fur
+      px(5, 4, 12, 10, '#2E054E');
+      px(6, 5, 10, 8, '#D8B4FE');
+      // Cute deep purple patches on forehead
+      px(6, 5, 4, 3, '#9333EA');
+      px(13, 5, 3, 2, '#9333EA');
+
+      // Body outline & purple fur
+      px(6, 13, 10, 7, '#2E054E');
+      px(7, 14, 8, 5, '#D8B4FE');
+
+      // Little purple paws
+      px(6, 18, 3, 2, '#2E054E');
+      px(7, 18, 2, 1, '#C084FC');
+      px(13, 18, 3, 2, '#2E054E');
+      px(13, 18, 2, 1, '#C084FC');
+
+      // Blush cheeks
+      px(6, 10, 2, 1, '#F472B6');
+      px(14, 10, 2, 1, '#F472B6');
+
+      // Eyes & expression based on mood
+      const blinking = Math.sin(time * 0.0025) > 0.96 && mood === 'happy';
+      if (mood === 'celebrate') {
+        // Happy ^_^ eyes
+        px(7, 8, 2, 1, '#2E054E');
+        px(8, 7, 1, 1, '#2E054E');
+        px(13, 8, 2, 1, '#2E054E');
+        px(13, 7, 1, 1, '#2E054E');
+        // Big happy open mouth
+        px(10, 10, 2, 2, '#EC4899');
+      } else if (mood === 'teary' || mood === 'pleading') {
+        px(7, 8, 2, 2, '#2E054E');
+        px(13, 8, 2, 2, '#2E054E');
+        px(7, 8, 1, 1, '#FFFFFF');
+        px(13, 8, 1, 1, '#FFFFFF');
+        // Pixel teardrops
+        px(7, 10, 1, 2, '#38BDF8');
+        px(14, 10, 1, 2, '#38BDF8');
+        // Worried tiny mouth
+        px(10, 11, 2, 1, '#2E054E');
+      } else if (mood === 'shocked') {
+        px(7, 7, 2, 3, '#2E054E');
+        px(13, 7, 2, 3, '#2E054E');
+        px(7, 8, 1, 1, '#FFFFFF');
+        px(13, 8, 1, 1, '#FFFFFF');
+        px(10, 10, 2, 2, '#2E054E');
+      } else if (mood === 'surprised') {
+        px(7, 8, 2, 2, '#2E054E');
+        px(13, 8, 2, 2, '#2E054E');
+        px(7, 8, 1, 1, '#FFFFFF');
+        px(13, 8, 1, 1, '#FFFFFF');
+        px(10, 10, 2, 1, '#2E054E');
+      } else {
+        // Happy default
+        if (blinking) {
+          px(7, 9, 2, 1, '#2E054E');
+          px(13, 9, 2, 1, '#2E054E');
+        } else {
+          px(7, 8, 2, 2, '#2E054E');
+          px(13, 8, 2, 2, '#2E054E');
+          px(7, 8, 1, 1, '#FFFFFF');
+          px(13, 8, 1, 1, '#FFFFFF');
+        }
+        // Cute nose & smile
+        px(10, 10, 2, 1, '#2E054E');
+        px(9, 11, 1, 1, '#2E054E');
+        px(12, 11, 1, 1, '#2E054E');
+      }
+
+      // Contrasting heart held in front of chest so it pops against purple fur
+      const heartColor = mood === 'celebrate' ? '#FDE047' : '#EC4899';
+      drawPixelHeart(ctx, ox + 11 * u, oy + 16.2 * u, Math.max(2, Math.floor(u * 0.72)), heartColor, '#2E054E');
+    }
+
+    function renderMascotLoop(time = 0) {
+      if (activeScreen === 0) {
+        portraitFrame++;
+        drawPixelPortrait(portraitFrame);
+      } else if (activeScreen === 2) {
+        drawChibiMascot(mascotCanvas, mascotMood, time);
+      } else if (activeScreen === 3) {
+        drawChibiMascot(celebrationMascotCanvas, 'celebrate', time);
+      }
+      requestAnimationFrame(renderMascotLoop);
+    }
+
+    // 5 click-only stages before shattering on the 6th (final) click
+    const noStages = [
+      { label: 'Are you sure? 🥺', mood: 'surprised', speech: 'Wait... are you sure, Princess? 🥺' },
+      { label: 'Think again! 💜', mood: 'pleading', speech: 'Pretty please think again! 💜' },
+      { label: 'My heart hurts 💔', mood: 'teary', speech: "Don't break my little pixel heart! 💔" },
+      { label: "It's cracking!!", mood: 'shocked', speech: 'Careful!! That button is cracking! 😱' },
+      { label: 'Last chance!! 😭', mood: 'teary', speech: 'One more click and NO is gone forever! 😭' }
+    ];
+
+    noBtn.addEventListener('click', () => {
+      SoundFX.unlock();
+      totalNoAttempts++;
+
+      if (noClickCount < 5) {
+        const stage = noStages[noClickCount];
+        noClickCount++;
+
+        noBtnText.textContent = stage.label;
+        mascotMood = stage.mood;
+        mascotSpeech.textContent = stage.speech;
+
+        // Reveal progressive pixel cracks on NO button
+        const crackEl = document.getElementById('crack' + noClickCount);
+        if (crackEl) crackEl.classList.add('visible');
+
+        // Shake NO button
+        noBtn.classList.remove('shake');
+        void noBtn.offsetWidth;
+        noBtn.classList.add('shake');
+
+        // Make YES button slightly bigger and more tempting
+        yesBtn.style.transform = `scale(${1 + noClickCount * 0.065})`;
+        renderHeartsBar(Math.min(6, noClickCount + 1));
+        SoundFX.playCrack(noClickCount);
+      } else {
+        // 6th (final) click: shatter NO button into falling pixel pieces!
+        noClickCount++;
+        SoundFX.playShatter();
+        spawnShatterFromElement(noBtn);
+
+        noBtn.classList.add('gone');
+        yesBtn.style.transform = '';
+        yesBtn.classList.add('glow-only');
+        mascotMood = 'happy';
+        mascotSpeech.textContent = 'Oops, NO broke! Only YES left! 😏💜';
+        renderHeartsBar(6);
+      }
+    });
+
+    yesBtn.addEventListener('click', () => {
+      SoundFX.unlock();
+      SoundFX.playYes();
+      SoundFX.setBGMMode('celebration');
+      renderHeartsBar(7);
+
+      // Big purple & pink heart explosion from screen center
+      spawnHeartBurst(window.innerWidth / 2, window.innerHeight / 2, 48);
+      setTimeout(() => spawnHeartBurst(window.innerWidth * 0.3, window.innerHeight * 0.38, 24), 220);
+      setTimeout(() => spawnHeartBurst(window.innerWidth * 0.7, window.innerHeight * 0.38, 24), 380);
+
+      showScreen(3);
+    });
+
+    /* =========================================================================
+       5B. SCREEN 3: SEND HER "YES" ANSWER VIA WHATSAPP
+    ========================================================================= */
+    const herReplyInput = document.getElementById('herReplyInput');
+    const whatsappBtn = document.getElementById('whatsappBtn');
+    const shareToast = document.getElementById('shareToast');
+    let shareToastTimer = null;
+
+    function showShareToast(message) {
+      shareToast.textContent = message;
+      shareToast.classList.add('show');
+      clearTimeout(shareToastTimer);
+      shareToastTimer = setTimeout(() => {
+        shareToast.classList.remove('show');
+      }, 2800);
+    }
+
+    function buildYesMessage() {
+      const customNote = herReplyInput.value.trim();
+      let msg = "I just opened your love letter and clicked YES!! 💜✨";
+      if (totalNoAttempts >= 6) {
+        msg += " (Okay fine, I broke the NO button first hehe 🙈💔➡️💜)";
+      } else if (totalNoAttempts > 0) {
+        msg += ` (After teasing the NO button ${totalNoAttempts} ${totalNoAttempts === 1 ? 'time' : 'times'} hehe 😉)`;
+      }
+      if (customNote) {
+        msg += `\n\nMy note for you: "${customNote}" 💌`;
+      }
+      msg += "\nForever & always! 💘";
+      return msg;
+    }
+
+    whatsappBtn.addEventListener('click', () => {
+      const message = buildYesMessage();
+      const encoded = encodeURIComponent(message);
+      const cleanNumber = YOUR_WHATSAPP_NUMBER.replace(/[^0-9]/g, '');
+      const waUrl = cleanNumber
+        ? `https://wa.me/${cleanNumber}?text=${encoded}`
+        : `https://wa.me/?text=${encoded}`;
+
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      showShareToast('SENDING YOUR LOVE TO HIM... 💌💜');
+    });
+
+    /* =========================================================================
+       6. STRICT SCREEN SWITCHING, REPLAY & INITIALIZATION
+    ========================================================================= */
+    const screen0 = document.getElementById('screen0');
+    const screen1 = document.getElementById('screen1');
+    const screen2 = document.getElementById('screen2');
+    const screen3 = document.getElementById('screen3');
+    const replayBtn = document.getElementById('replayBtn');
+
+    function showScreen(num) {
+      activeScreen = num;
+      screen0.classList.toggle('active', num === 0);
+      screen1.classList.toggle('active', num === 1);
+      screen2.classList.toggle('active', num === 2);
+      screen3.classList.toggle('active', num === 3);
+
+      if (num === 1) {
+        setTimeout(() => {
+          resizeBowCanvas();
+          if (!bowState.envelopeHit && !bowState.arrow) {
+            bowState.envX = Math.round(bowCanvas.width / 2);
+          }
+        }, 20);
+      }
+    }
+
+    replayBtn.addEventListener('click', () => {
+      // Reset Screen 2 NO Button & Mascot state
+      noClickCount = 0;
+      totalNoAttempts = 0;
+      noBtnText.textContent = 'NO';
+      noBtn.classList.remove('gone', 'shake');
+      for (let i = 1; i <= 5; i++) {
+        const c = document.getElementById('crack' + i);
+        if (c) c.classList.remove('visible');
+      }
+      yesBtn.classList.remove('glow-only');
+      yesBtn.style.transform = '';
+      herReplyInput.value = '';
+      shareToast.classList.remove('show');
+      mascotMood = 'happy';
+      mascotSpeech.textContent = 'Hehe, what do you say? 💜';
+      renderHeartsBar(1);
+      SoundFX.setBGMMode('romantic');
+
+      // Reset Screen 1 Bow state
+      bowState.isHolding = false;
+      bowState.pointerId = null;
+      bowState.angle = 0;
+      bowState.pull = 0;
+      bowState.pullPx = 0;
+      bowState.arrow = null;
+      bowState.trail = [];
+      bowState.envelopeOpen = false;
+      bowState.envelopeHit = false;
+      bowState.envVx = 1.7;
+
+      showScreen(0);
+    });
+
+    window.addEventListener('resize', () => {
+      initBackground();
+      if (activeScreen === 1) {
+        resizeBowCanvas();
+      }
+    });
+
+    window.onload = function () {
+      initBackground();
+      resizeBowCanvas();
+      renderHeartsBar(1);
+      showScreen(0);
+      renderBgAndFxLoop();
+      renderBowLoop();
+      renderMascotLoop();
+    };
+  </script>
+</body>
+</html>
